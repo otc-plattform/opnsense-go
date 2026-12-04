@@ -144,6 +144,105 @@ rpc:
           type: FirmwareProductInfo
           key: product
 
+      FirmwareJobResult:
+        - name: Status
+          type: string
+          key: status
+        - name: MsgUUID
+          type: string
+          key: msg_uuid
+
+      FirmwareUpgradeStatus:
+        - name: Status
+          type: string
+          key: status
+        - name: Log
+          type: string
+          key: log
+
+      FirmwareRunning:
+        - name: Status
+          type: string
+          key: status
+
+      FirmwareUpgradePackage:
+        - name: Name
+          type: string
+          key: name
+        - name: CurrentVersion
+          type: string
+          key: current_version
+        - name: NewVersion
+          type: string
+          key: new_version
+        - name: Repository
+          type: string
+          key: repository
+
+      FirmwarePendingPackage:
+        - name: Name
+          type: string
+          key: name
+        - name: Version
+          type: string
+          key: version
+        - name: Repository
+          type: string
+          key: repository
+
+      FirmwareStatusResponse:
+        - name: Status
+          type: string
+          key: status
+        - name: StatusMsg
+          type: string
+          key: status_msg
+        - name: StatusReboot
+          type: string
+          key: status_reboot
+        - name: NeedsReboot
+          type: string
+          key: needs_reboot
+        - name: UpgradeNeedsReboot
+          type: string
+          key: upgrade_needs_reboot
+        - name: Connection
+          type: string
+          key: connection
+        - name: Repository
+          type: string
+          key: repository
+        - name: ProductVersion
+          type: string
+          key: product_version
+        - name: ProductTarget
+          type: string
+          key: product_target
+        - name: DownloadSize
+          type: string
+          key: download_size
+        - name: LastCheck
+          type: string
+          key: last_check
+        - name: OsVersion
+          type: string
+          key: os_version
+        - name: UpgradePackages
+          type: "[]FirmwareUpgradePackage"
+          key: upgrade_packages
+        - name: NewPackages
+          type: "[]FirmwarePendingPackage"
+          key: new_packages
+        - name: ReinstallPackages
+          type: "[]FirmwarePendingPackage"
+          key: reinstall_packages
+        - name: RemovePackages
+          type: "[]FirmwarePendingPackage"
+          key: remove_packages
+        - name: Product
+          type: FirmwareProductInfo
+          key: product
+
     rpc_calls:
       - name: "Info"
         method: "GET"
@@ -163,3 +262,23 @@ rpc:
         params:
           - name: "pkg"
             optional: false
+      - name: "Status"
+        method: "GET"
+        endpoint: "/core/firmware/status"
+        result_type: "FirmwareStatusResponse"
+      - name: "Check"
+        method: "POST"
+        endpoint: "/core/firmware/check"
+        result_type: "FirmwareJobResult"
+      - name: "UpgradeStatus"
+        method: "GET"
+        endpoint: "/core/firmware/upgradestatus"
+        result_type: "FirmwareUpgradeStatus"
+      - name: "Running"
+        method: "GET"
+        endpoint: "/core/firmware/running"
+        result_type: "FirmwareRunning"
+      - name: "Update"
+        method: "POST"
+        endpoint: "/core/firmware/update"
+        result_type: "FirmwareJobResult"
