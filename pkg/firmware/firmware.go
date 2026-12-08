@@ -25,6 +25,11 @@ type FirmwareInfoResponse struct {
 	Product        FirmwareProductInfo     `json:"product"`
 }
 
+type FirmwareJobResult struct {
+	Status  string `json:"status"`
+	MsgUUID string `json:"msg_uuid"`
+}
+
 type FirmwarePackage struct {
 	Name       string `json:"name"`
 	Version    string `json:"version"`
@@ -40,6 +45,12 @@ type FirmwarePackage struct {
 	Path       string `json:"path"`
 	Configured string `json:"configured"`
 	Tier       string `json:"tier"`
+}
+
+type FirmwarePendingPackage struct {
+	Name       string `json:"name"`
+	Version    string `json:"version"`
+	Repository string `json:"repository"`
 }
 
 type FirmwareProductInfo struct {
@@ -65,6 +76,42 @@ type FirmwareProductInfo struct {
 	ProductTime           string   `json:"product_time"`
 	ProductVersion        string   `json:"product_version"`
 	ProductWebsite        string   `json:"product_website"`
+}
+
+type FirmwareRunning struct {
+	Status string `json:"status"`
+}
+
+type FirmwareStatusResponse struct {
+	Status             string                   `json:"status"`
+	StatusMsg          string                   `json:"status_msg"`
+	StatusReboot       string                   `json:"status_reboot"`
+	NeedsReboot        string                   `json:"needs_reboot"`
+	UpgradeNeedsReboot string                   `json:"upgrade_needs_reboot"`
+	Connection         string                   `json:"connection"`
+	Repository         string                   `json:"repository"`
+	ProductVersion     string                   `json:"product_version"`
+	ProductTarget      string                   `json:"product_target"`
+	DownloadSize       string                   `json:"download_size"`
+	LastCheck          string                   `json:"last_check"`
+	OsVersion          string                   `json:"os_version"`
+	UpgradePackages    []FirmwareUpgradePackage `json:"upgrade_packages"`
+	NewPackages        []FirmwarePendingPackage `json:"new_packages"`
+	ReinstallPackages  []FirmwarePendingPackage `json:"reinstall_packages"`
+	RemovePackages     []FirmwarePendingPackage `json:"remove_packages"`
+	Product            FirmwareProductInfo      `json:"product"`
+}
+
+type FirmwareUpgradePackage struct {
+	Name           string `json:"name"`
+	CurrentVersion string `json:"current_version"`
+	NewVersion     string `json:"new_version"`
+	Repository     string `json:"repository"`
+}
+
+type FirmwareUpgradeStatus struct {
+	Status string `json:"status"`
+	Log    string `json:"log"`
 }
 
 // FirmwareInfo executes the Info RPC call of the Firmware controller
@@ -136,6 +183,121 @@ func (c *Controller) FirmwareRemove(ctx context.Context, pkg string) (*api.Actio
 	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
 	if err != nil {
 		return nil, fmt.Errorf("Remove call failed: %w", err)
+	}
+	return result, nil
+}
+
+// FirmwareStatus executes the Status RPC call of the Firmware controller
+func (c *Controller) FirmwareStatus(ctx context.Context) (*FirmwareStatusResponse, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/core/firmware/status",
+		Method:          "GET",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &FirmwareStatusResponse{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("Status call failed: %w", err)
+	}
+	return result, nil
+}
+
+// FirmwareCheck executes the Check RPC call of the Firmware controller
+func (c *Controller) FirmwareCheck(ctx context.Context) (*FirmwareJobResult, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/core/firmware/check",
+		Method:          "POST",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &FirmwareJobResult{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("Check call failed: %w", err)
+	}
+	return result, nil
+}
+
+// FirmwareUpgradeStatus executes the UpgradeStatus RPC call of the Firmware controller
+func (c *Controller) FirmwareUpgradeStatus(ctx context.Context) (*FirmwareUpgradeStatus, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/core/firmware/upgradestatus",
+		Method:          "GET",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &FirmwareUpgradeStatus{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("UpgradeStatus call failed: %w", err)
+	}
+	return result, nil
+}
+
+// FirmwareRunning executes the Running RPC call of the Firmware controller
+func (c *Controller) FirmwareRunning(ctx context.Context) (*FirmwareRunning, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/core/firmware/running",
+		Method:          "GET",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &FirmwareRunning{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("Running call failed: %w", err)
+	}
+	return result, nil
+}
+
+// FirmwareUpdate executes the Update RPC call of the Firmware controller
+func (c *Controller) FirmwareUpdate(ctx context.Context) (*FirmwareJobResult, error) {
+
+	callParams := []string{}
+	queryParams := make(map[string]string)
+	bodyParams := make(map[string]interface{})
+
+	callOpts := api.RPCOpts{
+		BaseEndpoint:    "/core/firmware/update",
+		Method:          "POST",
+		PathParameters:  callParams,
+		QueryParameters: queryParams,
+		BodyParameters:  bodyParams,
+	}
+
+	resultData := &FirmwareJobResult{}
+	result, err := api.Call(c.Client(), ctx, callOpts, resultData)
+	if err != nil {
+		return nil, fmt.Errorf("Update call failed: %w", err)
 	}
 	return result, nil
 }
